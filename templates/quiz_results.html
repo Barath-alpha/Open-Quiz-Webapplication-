@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Results — {{ attempt.quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="container" style="padding-top:2rem;padding-bottom:4rem;max-width:800px;">
+
+  <!-- Hero Score -->
+  <div class="result-hero fade-in-up">
+    <div class="score-ring">
+      <div class="score-pct">{{ attempt.percentage }}%</div>
+      <div class="score-lbl">SCORE</div>
+    </div>
+    {% if attempt.percentage >= 90 %}
+      <div class="result-msg">Outstanding! 🏆</div>
+      <div class="result-sub">You've mastered this topic.</div>
+    {% elif attempt.percentage >= 70 %}
+      <div class="result-msg">Great Job! 👍</div>
+      <div class="result-sub">You have a solid understanding.</div>
+    {% elif attempt.percentage >= 50 %}
+      <div class="result-msg">Good Effort. 🤔</div>
+      <div class="result-sub">A little more review and you'll nail it.</div>
+    {% else %}
+      <div class="result-msg">Keep Practicing! 📚</div>
+      <div class="result-sub">Review the answers below to learn more.</div>
+    {% endif %}
+
+    <div style="margin-top:1.5rem;display:flex;gap:1rem;justify-content:center;font-size:.9rem;">
+      <span style="background:rgba(0,0,0,.2);padding:.3rem .8rem;border-radius:20px;">
+        🎯 Correct: {{ attempt.score }}/{{ attempt.total }}
+      </span>
+      <span style="background:rgba(0,0,0,.2);padding:.3rem .8rem;border-radius:20px;">
+        ⏱️ Time:
+        {% if attempt.finished_at %}
+          {{ ((attempt.finished_at - attempt.started_at).total_seconds()) | round | int }} sec
+        {% else %}
+          N/A
+        {% endif %}
+      </span>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div style="display:flex;gap:1rem;justify-content:center;margin-bottom:3rem;" class="fade-in-up delay-1">
+    <a href="{{ url_for('quiz_take', qid=attempt.quiz_id) }}" class="btn btn-outline">🔄 Retake Quiz</a>
+    <a href="{{ url_for('leaderboard', qid=attempt.quiz_id) }}" class="btn btn-primary">🏆 Leaderboard</a>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline">📊 Dashboard</a>
+  </div>
+
+  <!-- Detailed Review -->
+  <h2 class="mb-3 pl-2 fade-in-up delay-2">📋 Detailed Review</h2>
+
+  <div class="fade-in-up delay-3">
+    {% for q in questions %}
+      {% set ans = ans_map.get(q.id) %}
+      {% set is_correct = ans and ans.is_correct %}
+
+      <div class="answer-review-item {{ 'correct-ans' if is_correct else 'wrong-ans' }}">
+        <div class="review-q-text">{{ loop.index }}. {{ q.text }}</div>
+
+        <div class="options-list" style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:1rem;">
+          {% for letter, text in [('a', q.opt_a), ('b', q.opt_b), ('c', q.opt_c), ('d', q.opt_d)] %}
+            {% set is_chosen_by_user = (ans.chosen == letter) %}
+            {% set is_the_correct_ans = (q.correct == letter) %}
+
+            <div style="
+              padding:.6rem 1rem;
+              border-radius:8px;
+              font-size:.85rem;
+              border: 1px solid {{ '#16a34a' if is_the_correct_ans else ('#dc2626' if is_chosen_by_user and not is_the_correct_ans else 'var(--border)') }};
+              background: {{ 'rgba(22,163,74,.1)' if is_the_correct_ans else ('rgba(220,38,38,.1)' if is_chosen_by_user and not is_the_correct_ans else 'var(--surface2)') }};
+              color: {{ 'var(--text)' }};">
+
+              <span style="font-weight:700;margin-right:.4rem;">{{ letter | upper }}.</span> {{ text }}
+
+              {% if is_the_correct_ans %}
+                <span style="float:right;color:#16a34a;">✓ Correct</span>
+              {% elif is_chosen_by_user %}
+                <span style="float:right;color:#dc2626;">✗ Your Answer</span>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="review-chips">
+          {% if ans and ans.chosen %}
+            {% if is_correct %}
+              <div class="chip chip-correct">✅ You got this right</div>
+            {% else %}
+              <div class="chip chip-wrong">❌ You answered correctly</div>
+            {% endif %}
+          {% else %}
+            <div class="chip chip-skip">⏭️ You skipped this question</div>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

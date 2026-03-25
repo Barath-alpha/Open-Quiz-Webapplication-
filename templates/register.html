@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card fade-in-up">
+    <div class="auth-icon">🎉</div>
+    <h2 class="text-center mb-1">Create an Account</h2>
+    <p class="text-center mb-3">Join the quiz community today — it's free!</p>
+
+    <form method="POST" action="{{ url_for('register') }}" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input type="text" id="username" name="username" class="form-control"
+               placeholder="Choose a unique username" required minlength="3" maxlength="80"
+               autocomplete="username" value="{{ request.form.get('username', '') }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control"
+               placeholder="your@email.com" required autocomplete="email"
+               value="{{ request.form.get('email', '') }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input type="password" id="password" name="password" class="form-control"
+               placeholder="At least 6 characters" required minlength="6"
+               autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="confirm">Confirm Password</label>
+        <input type="password" id="confirm" name="confirm" class="form-control"
+               placeholder="Re-enter your password" required minlength="6"
+               autocomplete="new-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg mt-2" id="register-btn">
+        🚀 Create Account
+      </button>
+    </form>
+
+    <hr class="divider">
+    <p class="text-center">
+      Already have an account? <a href="{{ url_for('login') }}" style="font-weight:600;">Login here →</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

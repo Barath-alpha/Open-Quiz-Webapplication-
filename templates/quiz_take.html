@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ quiz.title }} — Take Quiz{% endblock %}
+
+{% block extra_head %}
+<style>
+  /* Hide navbar and footer for minimal distraction during quiz */
+  .navbar, footer { display: none !important; }
+</style>
+<input type="hidden" id="timer-seconds" value="{{ quiz.time_limit }}">
+{% endblock %}
+
+{% block content %}
+<div class="quiz-take-wrapper">
+  <div class="container" style="max-width:700px;">
+
+    <!-- Header bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;">
+      <h1 style="font-size:1.4rem;margin:0;">{{ quiz.title }}</h1>
+      {% if quiz.time_limit %}
+      <div class="quiz-timer" id="quiz-timer">--:--</div>
+      {% endif %}
+    </div>
+
+    <!-- Progress -->
+    <div class="quiz-progress-bar">
+      <div class="quiz-progress-fill" id="progress-fill" style="width:0%;"></div>
+    </div>
+    <div id="progress-text" style="text-align:right;font-size:.85rem;font-weight:600;color:var(--text-muted);margin-bottom:1.5rem;">
+      Question 1 of {{ questions|length }}
+    </div>
+
+    <!-- Quiz Form -->
+    <form id="quiz-form" method="POST" action="{{ url_for('quiz_submit', qid=quiz.id) }}">
+
+      {% for q in questions %}
+      <div class="q-slide fade-in-up" data-index="{{ loop.index0 }}" style="display:none;">
+        <div class="q-card">
+          <div class="q-text">{{ q.text }}</div>
+
+          <div class="options-list" style="display:flex;flex-direction:column;gap:.75rem;">
+            <!-- Hidden input will be injected by JS or explicitly created here -->
+            <input type="hidden" name="q_{{ q.id }}" value="">
+
+            <button type="button" class="option-btn" data-name="q_{{ q.id }}" data-value="a">
+              <span class="opt-letter">A</span> {{ q.opt_a }}
+            </button>
+            <button type="button" class="option-btn" data-name="q_{{ q.id }}" data-value="b">
+              <span class="opt-letter">B</span> {{ q.opt_b }}
+            </button>
+            <button type="button" class="option-btn" data-name="q_{{ q.id }}" data-value="c">
+              <span class="opt-letter">C</span> {{ q.opt_c }}
+            </button>
+            <button type="button" class="option-btn" data-name="q_{{ q.id }}" data-value="d">
+              <span class="opt-letter">D</span> {{ q.opt_d }}
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <!-- Navigation Footers -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:2rem;">
+        <button type="button" id="prev-btn" class="btn btn-outline" disabled>← Previous</button>
+        <div style="display:flex;gap:.75rem;">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline"
+             onclick="return confirm('Are you sure you want to exit? Your progress will be lost.');">✕ Exit</a>
+          <button type="button" id="next-btn" class="btn btn-primary">Next →</button>
+          <button type="button" id="submit-btn" class="btn btn-success" style="display:none;">✅ Submit Quiz</button>
+        </div>
+      </div>
+
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/quiz-take.js') }}"></script>
+{% endblock %}

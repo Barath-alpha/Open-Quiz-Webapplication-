@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ===== HERO ===== -->
+<section class="hero" aria-labelledby="hero-heading">
+  <div class="container hero-content">
+    <h1 id="hero-heading" class="fade-in-up">
+      Create &amp; Take Quizzes<br>Easily &amp; Instantly ⚡
+    </h1>
+    <p class="fade-in-up delay-1">
+      Build engaging quizzes in minutes, challenge your friends, track scores, and climb the leaderboard — all for free!
+    </p>
+    <div class="hero-btns fade-in-up delay-2">
+      {% if current_user %}
+        <a href="{{ url_for('quiz_create') }}" class="btn btn-primary btn-lg">➕ Create a Quiz</a>
+        <a href="{{ url_for('quiz_list') }}"   class="btn btn-outline btn-lg">📚 Browse Quizzes</a>
+      {% else %}
+        <a href="{{ url_for('register') }}"  class="btn btn-primary btn-lg">🚀 Get Started Free</a>
+        <a href="{{ url_for('quiz_list') }}"  class="btn btn-outline btn-lg">📚 Browse Quizzes</a>
+      {% endif %}
+    </div>
+
+    <!-- Stats -->
+    <div class="hero-stats fade-in-up delay-3">
+      <div class="stat-item">
+        <div class="stat-num" data-count="{{ total_quizzes }}">0</div>
+        <div class="stat-label">Quizzes Created</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-count="{{ total_users }}">0</div>
+        <div class="stat-label">Registered Users</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num" data-count="{{ total_attempts }}">0</div>
+        <div class="stat-label">Quizzes Taken</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURES ===== -->
+<section class="section" aria-labelledby="features-heading">
+  <div class="container">
+    <div class="text-center mb-4">
+      <h2 id="features-heading">Why Choose <span class="text-gradient">Open Quiz Maker?</span></h2>
+      <p>Everything you need to create, share, and ace quizzes.</p>
+    </div>
+    <div class="grid grid-4 gap-3">
+      <div class="feature-card fade-in-up delay-1">
+        <div class="feature-icon feature-icon-1">🎨</div>
+        <h3>Easy Creation</h3>
+        <p>Build beautiful quizzes with multiple-choice questions in minutes. No coding needed.</p>
+      </div>
+      <div class="feature-card fade-in-up delay-2">
+        <div class="feature-icon feature-icon-2">⏱️</div>
+        <h3>Timed Quizzes</h3>
+        <p>Add countdown timers to challenge your participants and make quizzes more exciting.</p>
+      </div>
+      <div class="feature-card fade-in-up delay-3">
+        <div class="feature-icon feature-icon-3">📊</div>
+        <h3>Instant Results</h3>
+        <p>Get immediate scores with a detailed breakdown of correct and incorrect answers.</p>
+      </div>
+      <div class="feature-card fade-in-up delay-4">
+        <div class="feature-icon feature-icon-4">🏆</div>
+        <h3>Leaderboards</h3>
+        <p>Compete with others and see who tops the rankings for every quiz.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== RECENT QUIZZES ===== -->
+{% if recent_quizzes %}
+<section class="section-sm" style="background:var(--surface2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);" aria-labelledby="recent-heading">
+  <div class="container">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;flex-wrap:wrap;gap:1rem;">
+      <h2 id="recent-heading">🔥 Recently Added Quizzes</h2>
+      <a href="{{ url_for('quiz_list') }}" class="btn btn-outline">View All →</a>
+    </div>
+    <div class="grid grid-3 gap-3">
+      {% for quiz in recent_quizzes %}
+      <div class="quiz-card fade-in-up">
+        <div class="quiz-card-header">
+          <div class="quiz-card-title">{{ quiz.title }}</div>
+          <span class="badge badge-primary">{{ quiz.category }}</span>
+        </div>
+        {% if quiz.description %}
+        <p class="quiz-card-desc">{{ quiz.description }}</p>
+        {% endif %}
+        <div class="quiz-card-meta">
+          <span>📝 {{ quiz.question_count }} questions</span>
+          <span>👤 {{ quiz.creator.username }}</span>
+          <span>🎯 {{ quiz.attempt_count }} attempts</span>
+          {% if quiz.time_limit %}<span>⏱️ {{ quiz.time_limit // 60 }}m</span>{% endif %}
+        </div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:auto;">
+          <a href="{{ url_for('quiz_take', qid=quiz.id) }}"        class="btn btn-primary btn-sm">▶ Start Quiz</a>
+          <a href="{{ url_for('leaderboard', qid=quiz.id) }}"      class="btn btn-outline btn-sm">🏆 Board</a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- ===== CTA ===== -->
+<section class="section">
+  <div class="container text-center">
+    <div style="max-width:600px;margin:0 auto;">
+      <h2 class="mb-2">Ready to test your knowledge? 🚀</h2>
+      <p class="mb-4">Join thousands of students already using Open Quiz Maker to learn and compete.</p>
+      {% if not current_user %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">Create Free Account</a>
+      {% else %}
+        <a href="{{ url_for('quiz_create') }}" class="btn btn-primary btn-lg">➕ Create Your Quiz</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

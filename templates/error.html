@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="padding-top:6rem;">
+  <div class="empty-icon text-gradient" style="font-size:5rem;">⚠️</div>
+  <h1 style="font-size:3rem;font-weight:900;" class="text-gradient">{{ code }}</h1>
+  <h3 class="mb-2">{{ msg }}</h3>
+  <a href="{{ url_for('index') }}" class="btn btn-primary mt-3">🏠 Go Home</a>
+</div>
+{% endblock %}

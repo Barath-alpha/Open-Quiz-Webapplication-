@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div class="container">
+    <h1>📊 My Dashboard</h1>
+    <p>Welcome back, <strong>{{ current_user.username }}</strong>! Here's your quiz activity.</p>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:4rem;">
+
+  <!-- Stat Cards -->
+  <div class="grid grid-4 gap-2 mb-4">
+    <div class="dash-stat-card fade-in-up delay-1">
+      <div class="dash-stat-icon icon-purple">📝</div>
+      <div>
+        <div class="dash-stat-num">{{ my_quizzes|length }}</div>
+        <div class="dash-stat-label">Quizzes Created</div>
+      </div>
+    </div>
+    <div class="dash-stat-card fade-in-up delay-2">
+      <div class="dash-stat-icon icon-pink">🎯</div>
+      <div>
+        <div class="dash-stat-num">{{ my_attempts|length }}</div>
+        <div class="dash-stat-label">Quizzes Taken</div>
+      </div>
+    </div>
+    <div class="dash-stat-card fade-in-up delay-3">
+      <div class="dash-stat-icon icon-green">⭐</div>
+      <div>
+        {% set avg = (my_attempts | map(attribute='percentage') | list | sum / my_attempts|length) if my_attempts else 0 %}
+        <div class="dash-stat-num">{{ "%.0f"|format(avg) }}%</div>
+        <div class="dash-stat-label">Avg Score</div>
+      </div>
+    </div>
+    <div class="dash-stat-card fade-in-up delay-4">
+      <div class="dash-stat-icon icon-orange">🔥</div>
+      <div>
+        {% set best = my_attempts | map(attribute='percentage') | list | max if my_attempts else 0 %}
+        <div class="dash-stat-num">{{ "%.0f"|format(best) }}%</div>
+        <div class="dash-stat-label">Best Score</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:2rem;" class="dash-grid">
+
+    <!-- My Quizzes -->
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+        <h2 style="font-size:1.3rem;">📝 My Created Quizzes</h2>
+        <a href="{{ url_for('quiz_create') }}" class="btn btn-primary btn-sm">➕ New Quiz</a>
+      </div>
+
+      {% if my_quizzes %}
+        {% for quiz in my_quizzes %}
+        <div class="card mb-2 fade-in-up">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:.5rem;">
+            <div>
+              <div style="font-weight:700;font-size:1rem;margin-bottom:.35rem;">{{ quiz.title }}</div>
+              <div style="display:flex;gap:.5rem;flex-wrap:wrap;font-size:.8rem;color:var(--text-muted);">
+                <span>📝 {{ quiz.question_count }} Qs</span>
+                <span>🎯 {{ quiz.attempt_count }} attempts</span>
+                <span class="badge badge-primary" style="font-size:.7rem;">{{ quiz.category }}</span>
+                {% if quiz.time_limit %}<span>⏱️ {{ quiz.time_limit // 60 }}m</span>{% endif %}
+              </div>
+            </div>
+            <div style="display:flex;gap:.4rem;flex-shrink:0;">
+              <a href="{{ url_for('quiz_edit',   qid=quiz.id) }}" class="btn btn-outline btn-sm" title="Edit">✏️</a>
+              <a href="{{ url_for('quiz_take',   qid=quiz.id) }}" class="btn btn-primary btn-sm" title="Preview">▶</a>
+              <a href="{{ url_for('leaderboard', qid=quiz.id) }}" class="btn btn-outline btn-sm" title="Leaderboard">🏆</a>
+              <form method="POST" action="{{ url_for('quiz_delete', qid=quiz.id) }}" class="confirm-delete" style="display:inline;">
+                <button type="submit" class="btn btn-danger btn-sm" title="Delete">🗑️</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">📝</div>
+          <h3>No quizzes yet</h3>
+          <p>Create your first quiz to get started!</p>
+          <a href="{{ url_for('quiz_create') }}" class="btn btn-primary mt-2">➕ Create Quiz</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Attempt History -->
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+        <h2 style="font-size:1.3rem;">🎯 My Quiz Attempts</h2>
+        <a href="{{ url_for('quiz_list') }}" class="btn btn-outline btn-sm">Browse More</a>
+      </div>
+
+      {% if my_attempts %}
+        {% for attempt in my_attempts[:15] %}
+        <div class="card mb-2 fade-in-up" style="border-left:4px solid {{ '#16a34a' if attempt.percentage >= 70 else '#f59e0b' if attempt.percentage >= 40 else '#dc2626' }};">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;">
+            <div>
+              <div style="font-weight:700;font-size:.95rem;margin-bottom:.2rem;">{{ attempt.quiz.title }}</div>
+              <div style="font-size:.8rem;color:var(--text-muted);">
+                {{ attempt.finished_at.strftime('%b %d, %Y · %I:%M %p') if attempt.finished_at else 'In progress' }}
+              </div>
+            </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:1.3rem;font-weight:800;color:{{ '#16a34a' if attempt.percentage >= 70 else '#f59e0b' if attempt.percentage >= 40 else '#dc2626' }};">
+                {{ attempt.percentage }}%
+              </div>
+              <div style="font-size:.78rem;color:var(--text-muted);">{{ attempt.score }}/{{ attempt.total }}</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:.4rem;margin-top:.65rem;">
+            <a href="{{ url_for('quiz_results',  aid=attempt.id) }}" class="btn btn-outline btn-sm">📋 Review</a>
+            <a href="{{ url_for('quiz_take',     qid=attempt.quiz_id) }}" class="btn btn-primary btn-sm">🔄 Retry</a>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">🎯</div>
+          <h3>No attempts yet</h3>
+          <p>Take some quizzes and your history will appear here.</p>
+          <a href="{{ url_for('quiz_list') }}" class="btn btn-primary mt-2">Browse Quizzes</a>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endblock %}

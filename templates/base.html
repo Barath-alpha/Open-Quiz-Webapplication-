@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Open Quiz Maker — Create and take quizzes online. Instant results, leaderboards, and more!">
+  <title>{% block title %}Open Quiz Maker{% endblock %} | Open Quiz Maker</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" role="navigation" aria-label="Main Navigation">
+    <div class="container">
+      <!-- Brand -->
+      <a href="{{ url_for('index') }}" class="nav-brand">
+        <div class="brand-icon">🧠</div>
+        Open <span>Quiz</span>
+      </a>
+
+      <!-- Desktop Links -->
+      <ul class="nav-links" role="list">
+        <li><a href="{{ url_for('index') }}"     class="{{ 'active' if request.endpoint == 'index' }}">🏠 Home</a></li>
+        <li><a href="{{ url_for('quiz_list') }}"  class="{{ 'active' if request.endpoint == 'quiz_list' }}">📚 Browse</a></li>
+        {% if current_user %}
+        <li><a href="{{ url_for('quiz_create') }}" class="{{ 'active' if request.endpoint == 'quiz_create' }}">➕ Create</a></li>
+        <li><a href="{{ url_for('dashboard') }}"   class="{{ 'active' if request.endpoint == 'dashboard' }}">📊 Dashboard</a></li>
+        {% endif %}
+      </ul>
+
+      <!-- Desktop Actions -->
+      <div class="nav-actions">
+        <button class="dark-toggle" id="dark-toggle" aria-label="Toggle dark mode">🌙</button>
+        {% if current_user %}
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline btn-sm">👤 {{ current_user.username }}</a>
+          <a href="{{ url_for('logout') }}"    class="btn btn-secondary btn-sm">Logout</a>
+        {% else %}
+          <a href="{{ url_for('login') }}"    class="btn btn-outline btn-sm">Login</a>
+          <a href="{{ url_for('register') }}" class="btn btn-primary  btn-sm">Register</a>
+        {% endif %}
+      </div>
+
+      <!-- Hamburger -->
+      <button class="nav-hamburger" id="nav-hamburger" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Nav -->
+  <div class="nav-mobile" id="nav-mobile" role="navigation" aria-label="Mobile Navigation">
+    <a href="{{ url_for('index') }}">🏠 Home</a>
+    <a href="{{ url_for('quiz_list') }}">📚 Browse Quizzes</a>
+    {% if current_user %}
+      <a href="{{ url_for('quiz_create') }}">➕ Create Quiz</a>
+      <a href="{{ url_for('dashboard') }}">📊 Dashboard</a>
+      <a href="{{ url_for('logout') }}">🚪 Logout</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">🔑 Login</a>
+      <a href="{{ url_for('register') }}">🎉 Register</a>
+    {% endif %}
+  </div>
+
+  <!-- ===== FLASH MESSAGES ===== -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container" role="alert" aria-live="polite">
+    {% for category, message in messages %}
+    <div class="flash-msg flash-{{ category }}">
+      {% if   category == 'success' %}✅
+      {% elif category == 'danger'  %}❌
+      {% elif category == 'warning' %}⚠️
+      {% else %}ℹ️{% endif %}
+      {{ message }}
+      <button class="flash-close" aria-label="Close">✕</button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>🧠 Open Quiz Maker</h3>
+          <p>Create, share, and take quizzes online with instant results, leaderboards, and more. Made for students, by students.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Quick Links</h4>
+          <ul>
+            <li><a href="{{ url_for('index') }}">Home</a></li>
+            <li><a href="{{ url_for('quiz_list') }}">Browse Quizzes</a></li>
+            {% if current_user %}
+            <li><a href="{{ url_for('quiz_create') }}">Create Quiz</a></li>
+            <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            {% else %}
+            <li><a href="{{ url_for('register') }}">Register</a></li>
+            <li><a href="{{ url_for('login') }}">Login</a></li>
+            {% endif %}
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Categories</h4>
+          <ul>
+            {% for cat in ['Mathematics','Science','History','Technology','Sports'] %}
+            <li><a href="{{ url_for('quiz_list', category=cat) }}">{{ cat }}</a></li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2024 Open Quiz Maker — Built with ❤️ using Flask &amp; Vanilla JS</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast Container -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Global JS -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

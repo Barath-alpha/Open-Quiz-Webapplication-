@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Leaderboard — {{ quiz.title }}{% endblock %}
+
+{% block content %}
+<div class="page-header text-center" style="padding-bottom:1.5rem;">
+  <div class="container">
+    <h1>🏆 Leaderboard</h1>
+    <p style="margin-top:-.5rem;font-size:1.4rem;"><strong>{{ quiz.title }}</strong></p>
+    <a href="{{ url_for('quiz_take', qid=quiz.id) }}" class="btn btn-outline" style="border-color:rgba(255,255,255,.5);color:#fff;margin-top:1rem;">
+      ▶ Take Quiz Now
+    </a>
+  </div>
+</div>
+
+<div class="container" style="padding-bottom:4rem;max-width:800px;">
+  <div class="card fade-in-up" style="padding:0;overflow:hidden;">
+    <table class="leaderboard-table">
+      <thead>
+        <tr>
+          <th style="width:70px;text-align:center;">Rank</th>
+          <th>Player</th>
+          <th style="text-align:right;">Score</th>
+          <th style="text-align:right;">Accuracy</th>
+          <th style="text-align:right;">Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if leaders %}
+          {% for a in leaders %}
+          <tr>
+            <td style="text-align:center;">
+              <div class="rank-badge rank-{{ loop.index if loop.index <= 3 else 'other' }}">
+                {{ loop.index }}
+              </div>
+            </td>
+            <td>
+              <div style="font-weight:700;">
+                {{ a.user.username }}
+                {% if current_user and current_user.id == a.user_id %}
+                  <span class="badge badge-success" style="font-size:.65rem;margin-left:.5rem;">You</span>
+                {% endif %}
+              </div>
+            </td>
+            <td style="text-align:right;font-weight:600;color:var(--primary);">
+              {{ a.score }}/{{ a.total }}
+            </td>
+            <td style="text-align:right;font-weight:800;" class="{{ 'acc-high' if a.percentage >= 70 else 'acc-low' }}">
+              {{ a.percentage }}%
+            </td>
+            <td style="text-align:right;font-size:.85rem;color:var(--text-muted);">
+              {{ a.finished_at.strftime('%b %d') }}
+            </td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <div class="empty-icon">🏆</div>
+                <h3>No attempts yet</h3>
+                <p>Be the first to take this quiz and claim the top spot!</p>
+              </div>
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
